@@ -1,0 +1,188 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SIM vs USIM Demo with Card Indicator</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f0f3f7;margin:20px;}
+h2{text-align:center;margin-bottom:15px;}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:15px;}
+button,select,input[type=text]{padding:8px;border-radius:6px;border:1px solid #aaa;font-size:14px;}
+button{background:#4b7bec;color:#fff;border:none;cursor:pointer;}
+button:hover{background:#3867d6;}
+.scene{display:flex;justify-content:space-around;align-items:center;margin-top:20px;position:relative;flex-wrap:wrap;}
+.node{text-align:center;width:20%;}
+.node img{width:120px;height:auto;border-radius:8px;}
+.label{margin-top:6px;font-weight:bold;}
+.subLabel{font-size:12px;color:#555;}
+.lock{color:green;font-size:20px;display:none;}
+.message{position:absolute;padding:6px 10px;background:#444;color:#fff;border-radius:6px;white-space:nowrap;
+         font-size:13px;animation:fade 1s forwards;}
+@keyframes fade {0%{opacity:0;transform:scale(0.8);}100%{opacity:1;transform:scale(1);} }
+.timeline{border:1px solid #ccc;background:#fff;padding:10px;max-height:260px;overflow:auto;margin-top:20px;}
+.msg{border-bottom:1px solid #eee;padding:4px 0;font-size:14px;}
+.danger{background:#ffe7e7;}
+.success{background:#e7ffe7;}
+#capturePanel{border:2px solid #900;background:#fee;padding:10px;margin-top:20px;border-radius:8px;}
+#capturePanel h3{margin:0 0 5px;color:#900;}
+</style>
+</head>
+<body>
+<h2>SIM vs USIM: Rogue vs Real BTS (Card Type Indicator)</h2>
+
+<div class="controls">
+  <label>Real IMSI:</label>
+  <input id="imsi" type="text" value="254710123456" size="15">
+  <label>Mode:</label>
+  <select id="mode">
+    <option>SIM with Rogue BTS</option>
+    <option>USIM with Rogue BTS</option>
+    <option>USIM with Real BTS</option>
+  </select>
+  <label><input id="encrypt" type="checkbox"> Encrypt Air Interface</label>
+  <button id="start">Start Demo</button>
+  <button id="clear">Clear</button>
+</div>
+
+<div class="scene" id="scene">
+  <div class="node" id="ms">
+    <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f4f1.svg" alt="Mobile">
+    <div class="label">Mobile Phone</div>
+    <div class="subLabel" id="cardType">SIM</div> <!-- card type changes here -->
+    <div class="lock" id="lockMS">🔒</div>
+  </div>
+
+  <div class="node" id="imsiNode">
+    <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f4c3.svg" alt="IMSI ID">
+    <div class="label">IMSI Identity</div>
+  </div>
+
+  <div class="node" id="rogue">
+    <img src="rogue.jpg" alt="Rogue BTS">
+    <div class="label">Rogue BTS</div>
+    <div class="lock" id="lockRogue">🔒</div>
+  </div>
+
+  <div class="node" id="realbts" style="display:none;">
+    <img src="rogue.jpg" alt="Real BTS">
+    <div class="label">Real BTS</div>
+    <div class="lock" id="lockReal">🔒</div>
+  </div>
+
+  <div class="node" id="core">
+    <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/2601.svg" alt="Core Network">
+    <div class="label">Core Network</div>
+    <div class="lock" id="lockCore">🔒</div>
+  </div>
+</div>
+
+<div class="timeline" id="timeline"></div>
+
+<div id="capturePanel">
+  <h3>Rogue BTS Captured IMSIs</h3>
+  <ul id="captureList"><li>None yet.</li></ul>
+</div>
+
+<script>
+const timeline=document.getElementById("timeline");
+const captureList=document.getElementById("captureList");
+const cardType=document.getElementById("cardType");
+
+document.getElementById("mode").addEventListener("change",()=>{
+  const m=document.getElementById("mode").value;
+  cardType.textContent = m.startsWith("SIM") ? "SIM" : "USIM";
+});
+
+function log(msg,cls){
+  const d=document.createElement("div");
+  d.className="msg "+(cls||"");
+  d.textContent=new Date().toLocaleTimeString()+" — "+msg;
+  timeline.appendChild(d);
+  timeline.scrollTop=timeline.scrollHeight;
+}
+function captureIMSI(imsi){
+  if(captureList.children[0].textContent==="None yet.") captureList.innerHTML="";
+  const li=document.createElement("li"); li.textContent=imsi; captureList.appendChild(li);
+}
+function showMessage(text,from,to,color="#333"){
+  const f=document.getElementById(from).getBoundingClientRect();
+  const t=document.getElementById(to).getBoundingClientRect();
+  const b=document.createElement("div");
+  b.className="message";
+  b.style.background=color;
+  b.textContent=text;
+  document.body.appendChild(b);
+  b.style.left=(f.left + f.width/2)+"px";
+  b.style.top =(f.top + f.height/2)+"px";
+  b.animate([
+    {transform:`translate(0,0)`,opacity:0},
+    {transform:`translate(${t.left-f.left}px,${t.top-f.top}px)`,opacity:1}
+  ],{duration:1500,fill:"forwards"});
+  setTimeout(()=>b.remove(),4000);
+}
+
+async function runDemo(){
+  const imsi=document.getElementById("imsi").value.trim();
+  const mode=document.getElementById("mode").value;
+  const encrypt=document.getElementById("encrypt").checked;
+  cardType.textContent = mode.startsWith("SIM") ? "SIM" : "USIM";
+
+  document.getElementById("rogue").style.display = mode.includes("Rogue") ? "block" : "none";
+  document.getElementById("realbts").style.display = mode.includes("Real") ? "block" : "none";
+  document.querySelectorAll(".lock").forEach(l=>l.style.display=encrypt?"inline":"none");
+
+  log(`--- Demo Start: ${mode}${encrypt?" with encryption":""} ---`);
+
+  if(mode==="SIM with Rogue BTS"){
+    showMessage("RAND", "rogue", "ms", "#6c5ce7");
+    log("Rogue BTS -> Mobile: RAND challenge");
+    await delay();
+    showMessage("Auth Response", "ms", "rogue", "#6c5ce7");
+    log("Mobile -> Rogue BTS: Auth Response");
+    await delay();
+    showMessage("Identity Request", "rogue", "ms", "#d63031");
+    log("Rogue BTS -> Mobile: Identity Request");
+    await delay();
+    showMessage("IMSI "+imsi, "imsiNode", "rogue", "#d63031");
+    log("IMSI Identity -> Rogue BTS: IMSI sent","danger");
+    captureIMSI(imsi);
+
+  } else if(mode==="USIM with Rogue BTS"){
+    showMessage("RAND", "rogue", "ms", "#6c5ce7");
+    log("Rogue BTS -> Mobile: RAND challenge");
+    await delay();
+    showMessage("AUTN check fails", "ms", "rogue", "#00b894");
+    log("USIM rejects AUTN: Rogue cannot authenticate","success");
+    await delay();
+    log("No IMSI revealed","success");
+
+  } else { // USIM with Real BTS
+    const suci="SUCI-"+Math.random().toString(36).substring(2,8).toUpperCase();
+    showMessage("Identity Request", "realbts", "ms", "#d63031");
+    log("Real BTS -> Mobile: Identity Request (for concealed IMSI)");
+    await delay();
+    showMessage("RAND + AUTN", "realbts", "ms", "#6c5ce7");
+    log("Real BTS -> Mobile: RAND + AUTN (valid)");
+    await delay();
+    showMessage("Hidden IMSI ("+suci+")", "imsiNode", "realbts", "#6c5ce7");
+    log("IMSI Identity -> Real BTS: Hidden IMSI (SUCI pseudonym)","success");
+    await delay();
+    showMessage("Secure Attach", "realbts", "core", "#00b894");
+    log("Real BTS -> Core: Securely authenticated, IMSI concealed","success");
+    if(encrypt){log("Air interface encrypted with CK/IK keys","success");}
+  }
+
+  log("--- Demo End ---");
+}
+
+function delay(){return new Promise(r=>setTimeout(r,4000));}
+
+document.getElementById("start").onclick=runDemo;
+document.getElementById("clear").onclick=()=>{
+  timeline.innerHTML="";
+  captureList.innerHTML="<li>None yet.</li>";
+  document.querySelectorAll(".lock").forEach(l=>l.style.display="none");
+};
+</script>
+</body>
+</html>

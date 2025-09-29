@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive GSM 2G Demo</title>
+<style>
+body { font-family: Arial,sans-serif; background:#0b1220; color:#e6eef8; text-align:center; margin:0; padding:0; }
+h1 { margin-top:20px; }
+.network { display:flex; justify-content:space-around; align-items:flex-start; margin-top:50px; flex-wrap:wrap; position:relative; }
+.node { background:#1f2937; padding:15px; border-radius:10px; width:180px; position:relative; min-height:160px; transition:0.3s; text-align:left; }
+#hlr,#vlr,#auc,#eir { width:180px; height:160px; padding:10px; }
+#auc { margin-top:20px; }
+#eir { margin-top:20px; }
+#msButton,#nextBtn { margin-top:10px; padding:5px 10px; border-radius:5px; border:none; background-color:#2b88ff; color:white; cursor:pointer; }
+#nextBtn { position: fixed; top: 20px; right: 20px; z-index:10; }
+#nextBtn:disabled { background:#555; cursor:not-allowed; }
+.message { position:absolute; background:#2b88ff; color:#ffffff; padding:4px 8px; border-radius:5px; font-size:12px; }
+#info { margin-top:20px; font-size:16px; min-height:140px; max-width:800px; margin:auto; }
+#vlrInfo { margin-top:20px; font-size:14px; background:#111827; padding:10px; border-radius:8px; display:inline-block; text-align:left; }
+#msMessage { position:absolute; background:#2b88ff; color:#fff; padding:4px 8px; border-radius:5px; font-size:12px; display:none; top:50px; left:50px; }
+#mscStoredSRES, #mscMSSRES { margin-top:5px; font-size:12px; }
+#mscStatus { margin-top:6px; font-size:12px; color:#ffd966; }
+#bsc { width:220px; height:180px; background:#2c3e50; font-size:16px; padding:20px; border-radius:10px; }
+#bts { width:180px; height:200px; background:#1f2937; border-radius:10px; position:relative; text-align:center; overflow:hidden; }
+.bts-signal { position:absolute; width:20px; height:20px; background:rgba(43,136,255,0.8); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); animation: pulse 1.5s infinite; z-index:5; }
+@keyframes pulse { 0% { transform: translate(-50%,-50%) scale(0.3); opacity:0.8; } 50% { transform: translate(-50%,-50%) scale(1.2); opacity:0.1; } 100% { transform: translate(-50%,-50%) scale(0.3); opacity:0.8; } }
+</style>
+</head>
+<body>
+
+<h1>Interactive GSM 2G Demo</h1>
+
+<div class="network">
+  <div class="node" id="ms">
+    📱 MS1<br>
+    IMSI: <span id="msIMSI">001010123456789</span><br>
+    Phone: <span id="msPhone">+254700123456</span><br>
+    <button id="msButton">Turn ON</button>
+  </div>
+  <div id="msMessage">MS computed SRES and sending to MSC...</div>
+
+  <div class="node" id="bts">
+      BTS<br>MCC:254<br>MNC:01<br>CellID:12345
+      <img src="Celltower.webp" alt="BTS" style="width:100px; height:100px;"/>
+    <div class="bts-signal"></div>
+  </div>
+
+  <div class="node" id="bsc">📶 BSC
+    <br>
+    Controls multiple BTSs<br>
+    Handles handovers<br>
+    Manages radio channels<br>
+    Relays to MSC
+  </div>
+
+  <div class="node" id="msc">
+    📞 MSC<br>
+    <div id="mscStoredSRES">Stored SRES: --</div>
+    <div id="mscMSSRES">MS SRES: --</div>
+    <div id="mscStatus"></div>
+  </div>
+
+  <div class="node" id="hlr">
+    📖 HLR<br>
+    IMSI: 001010123456789<br>
+    Phone: +254700123456<br>
+    Ki: [secret]
+  </div>
+
+  <div class="node" id="vlr">🗂️ VLR<br>No TMSI yet
+    <br>
+    Temporary subscriber DB<br>
+    Stores IMSI & TMSI<br>
+    Knows user Location Area<br>
+    Holds auth triplets<br>
+    Assists MSC in auth & call setup
+  </div>
+
+  <div class="node" id="auc">
+    🛡️ AUC<br>
+    IMSI: 001010123456789<br>
+    Phone: +254700123456<br>
+    Status: Not blacklisted<br>
+    Generates RAND & SRES
+  </div>
+
+  <div class="node" id="eir">
+    📋 EIR<br>
+    IMSI: 001010123456789<br>
+    Phone: +254700123456<br>
+    Status: Not blacklisted<br>
+    Checks equipment status
+  </div>
+</div>
+
+<div id="vlrInfo"><strong>VLR Info:</strong> <span id="vlrDetails">No TMSI yet</span></div>
+<div id="info"></div>
+<button id="nextBtn" disabled>Next Step</button>
+
+<script>
+let step = 0;
+let msOn = false;
+const delay = 4000;
+const storedSRES = "0x5A3C"; // simulated SRES from AUC
+const randValue = "0x91F2";  // simulated RAND
+const matchDelay = 1000; // how long "Matching..." stays before result
+
+const steps = [
+  {msg:"BTS broadcasts system info to MS after power ON.",from:"bts",to:"ms",channel:"BCCH",details:"CellID:12345, MCC:254, MNC:01"},
+  {msg:"MS sends IMSI and phone number to BTS.",from:"ms",to:"bts",channel:"SDCCH",details:"IMSI:001010123456789, Phone:+254700123456"},
+  {msg:"BTS relays IMSI info to BSC.",from:"bts",to:"bsc",channel:"A-interface",details:"IMSI + Phone + Cell Info"},
+  {msg:"BSC forwards IMSI info to MSC.",from:"bsc",to:"msc",channel:"A-interface",details:"IMSI + Phone + Cell Info"},
+  {msg:"MSC queries HLR; HLR works with AUC to generate RAND/SRES.",from:"msc",to:"hlr",channel:"MAP/C7",details:`HLR/AUC generates RAND & expected SRES.`},
+  {msg:"MSC sends RAND to MS.",from:"msc",to:"ms",channel:"SDCCH",details:"RAND challenge sent"},
+  {msg:"MS computes SRES using Ki.",from:"ms",to:null,channel:null,details:`MS computes SRES using Ki (simulated as ${storedSRES})`},
+  {msg:"MS sends SRES back to MSC.",from:"ms",to:"msc",channel:"SDCCH",details:`MS returns SRES: ${storedSRES}`},
+  {msg:"MSC receives SRES from MS and compares them.",from:"msc",to:null,channel:null,details:""},
+  {msg:"MSC checks EIR status for device.",from:"msc",to:"eir",channel:"MAP/C7",details:"EIR status: OK ✅"},
+  {msg:"VLR generates TMSI and sends it to MS, replacing IMSI.",from:"vlr",to:"ms",channel:"Paging / SDCCH",details:"TMSI:0xA1B2C3D4"},
+  {msg:"MS registration complete; MS is authenticated and listening to channels: Paging, BCCH for signal levels.",from:null,to:null,channel:null,details:"MS now uses TMSI for secure communication."}
+];
+
+function animateMessage(fromElem,toElem,text,callback){
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = true; 
+  const msg=document.createElement("div"); 
+  msg.className="message"; 
+  msg.textContent=text || ""; 
+  document.body.appendChild(msg);
+  const fromRect=fromElem.getBoundingClientRect();
+  const toRect=toElem?toElem.getBoundingClientRect():fromRect;
+  msg.style.left=(fromRect.left+fromRect.width/2)+"px";
+  msg.style.top=(fromRect.top+fromRect.height/2)+"px";
+  const dx=(toRect.left+toRect.width/2)-(fromRect.left+fromRect.width/2);
+  const dy=(toRect.top+toRect.height/2)-(fromRect.top+fromRect.height/2);
+  let progress=0;
+  function stepAnim(){
+    progress+=0.01; if(progress>1) progress=1;
+    msg.style.left=(fromRect.left+fromRect.width/2+dx*progress)+"px";
+    msg.style.top=(fromRect.top+fromRect.height/2+dy*progress)+"px";
+    if(progress<1) requestAnimationFrame(stepAnim);
+    else setTimeout(()=>{
+      msg.remove(); 
+      nextBtn.disabled = false;
+      if(callback) callback();
+    },delay);
+  }
+  stepAnim();
+}
+
+function animateSignal(fromElem,toElem){
+  const signal=document.createElement("div");
+  signal.className="bts-signal";
+  document.body.appendChild(signal);
+  const fromRect=fromElem.getBoundingClientRect();
+  const toRect=toElem.getBoundingClientRect();
+  signal.style.left=fromRect.left+fromRect.width/2+"px";
+  signal.style.top=fromRect.top+fromRect.height/2+"px";
+
+  const dx=toRect.left+toRect.width/2-(fromRect.left+fromRect.width/2);
+  const dy=toRect.top+toRect.height/2-(fromRect.top+fromRect.height/2);
+  let progress=0;
+  function stepAnim(){
+    progress+=0.02;
+    if(progress>1) progress=1;
+    signal.style.left=fromRect.left+fromRect.width/2+dx*progress+"px";
+    signal.style.top=fromRect.top+fromRect.height/2+dy*progress+"px";
+    if(progress<1) requestAnimationFrame(stepAnim);
+    else setTimeout(()=>signal.remove(),1000);
+  }
+  stepAnim();
+}
+
+document.getElementById("msButton").addEventListener("click",()=>{
+  msOn=!msOn;
+  document.getElementById("msButton").textContent=msOn?"Turn OFF":"Turn ON";
+  document.getElementById("info").innerHTML=msOn?"MS1 is now ON. Click Next to start network registration.":"MS1 is OFF.";
+  document.getElementById("nextBtn").disabled = !msOn;
+});
+
+document.getElementById("nextBtn").addEventListener("click",()=>{
+  if(!msOn){ alert("Please turn ON the MS first."); return; }
+  if(step>=steps.length) return;
+
+  const current = step; // capture current step to use inside callbacks
+  const info=document.getElementById("info");
+  info.innerHTML=`<strong>${steps[current].msg}</strong>`+
+                 (steps[current].channel?`<br>Channel: ${steps[current].channel}`:"")+
+                 (steps[current].details?`<br>${steps[current].details}`:"");
+
+  if(steps[current].from){
+    const fromElem=document.getElementById(steps[current].from);
+    const toElem=steps[current].to?document.getElementById(steps[current].to):null;
+
+    if(current===0){ // BTS broadcasts signals
+      for(let i=0;i<5;i++){
+        setTimeout(()=>animateSignal(fromElem,document.getElementById("ms")), i*400);
+      }
+    }
+
+    if(current===4){ 
+      // HLR/AUC step → update MSC with stored SRES + RAND (populate dynamically)
+      document.getElementById("mscStoredSRES").textContent = `Stored SRES: ${storedSRES} (RAND: ${randValue})`;
+      // clear any prior status
+      document.getElementById("mscStatus").textContent = "";
+    }
+
+    if(current===6){ 
+      // MS computes SRES (show MS computing message)
+      const msMsg=document.getElementById("msMessage");
+      msMsg.style.display="block";
+      msMsg.textContent = `MS computing SRES...`;
+      setTimeout(()=>{ msMsg.style.display="none"; }, delay);
+    }
+
+    if(current===7){
+      // MS sends SRES back to MSC: show MS SRES immediately and show "Matching..."
+      document.getElementById("mscMSSRES").textContent = `MS SRES: ${storedSRES}`;
+      const statusEl = document.getElementById("mscStatus");
+      statusEl.textContent = "Matching...";
+    }
+
+    // Prepare the animate message text
+    let msgText = steps[current].details || "";
+    // For the MS->MSC SRES send, keep the displayed MS SRES + Matching until comparison finishes
+    animateMessage(fromElem,toElem,msgText,()=>{
+      // after the animated message reaches destination
+      if(current===7){
+        // delay a bit to simulate processing, then display final result
+        setTimeout(()=>{
+          const mscStored = storedSRES;
+          const msComputed = storedSRES; // simulation; replace if you want mismatch testing
+          const mscBox=document.getElementById("msc");
+          if(msComputed === mscStored){
+            mscBox.style.border="2px solid #1fb26a"; 
+            mscBox.innerHTML=`📞 MSC<br><div style="color:#1fb26a;">Stored SRES: ${mscStored}</div><div style="color:#1fb26a;">MS SRES: ${msComputed}</div><span style="color:#1fb26a;font-weight:bold;">SRES Match ✅ Authentication successful</span>`; 
+          } else {
+            mscBox.style.border="2px solid #ff3b3b"; 
+            mscBox.innerHTML=`📞 MSC<br><div style="color:#ff3b3b;">Stored SRES: ${mscStored}</div><div style="color:#ff3b3b;">MS SRES: ${msComputed}</div><span style="color:#ff3b3b;font-weight:bold;">SRES Mismatch ❌ Authentication failed</span>`; 
+            step = steps.length; 
+            return; 
+          }
+        }, matchDelay);
+      }
+
+      // handle VLR TMSI display as before
+      if(steps[current].details && steps[current].details.includes("TMSI")){
+        document.getElementById("vlrDetails").textContent=steps[current].details;
+        document.getElementById("vlr").innerHTML=`🗂️ VLR<br>${steps[current].details}`;
+      }
+      // advance step after animations and callbacks configured
+      step++;
+    });
+  } else step++;
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+/home/user/Desktop/CSharp/MyLessons/bin/Debug/net9.0/MyLessons
+/home/user/Desktop/CSharp/MyLessons/bin/Debug/net9.0/MyLessons.deps.json
+/home/user/Desktop/CSharp/MyLessons/bin/Debug/net9.0/MyLessons.runtimeconfig.json
+/home/user/Desktop/CSharp/MyLessons/bin/Debug/net9.0/MyLessons.dll
+/home/user/Desktop/CSharp/MyLessons/bin/Debug/net9.0/MyLessons.pdb
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/MyLessons.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/MyLessons.AssemblyInfoInputs.cache
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/MyLessons.AssemblyInfo.cs
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/MyLessons.csproj.CoreCompileInputs.cache
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/MyLessons.dll
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/refint/MyLessons.dll
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/MyLessons.pdb
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/MyLessons.genruntimeconfig.cache
+/home/user/Desktop/CSharp/MyLessons/obj/Debug/net9.0/ref/MyLessons.dll

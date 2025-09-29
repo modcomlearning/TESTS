@@ -1,0 +1,190 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Safe Simulation: How Ki Can Be Exposed (Demo)</title>
+<style>
+  body{font-family:Inter,Arial;background:#0b1220;color:#e6eef8;padding:18px}
+  h1{margin-top:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .card{background:#111827;padding:12px;border-radius:8px;border:1px solid #263141}
+  button{background:#2b88ff;border:none;padding:8px 10px;border-radius:6px;color:white;cursor:pointer}
+  .danger{background:#ff3b3b}
+  pre{background:#07101a;padding:8px;border-radius:6px;overflow:auto}
+  small{color:#94a3b8}
+  .ok{color:#6ee7b7}
+</style>
+</head>
+<body>
+<h1>Safe Simulation — How Ki *could* be Exposed (Teaching Demo)</h1>
+<p class="card"><strong>Note:</strong> This is a purely simulated demonstration using mock Ki. It shows insecure practices that could lead to Ki exposure and how to mitigate them. Do NOT attempt to extract keys from real devices.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>Simulated Subscriber (MS)</h3>
+    <div>Device: <strong>MS-1</strong></div>
+    <div>Ki display (for demo only): <span id="msKiDisplay">[hidden]</span></div>
+    <div style="margin-top:8px">
+      <button id="storeLocalBtn">Store Ki in localStorage (INSECURE)</button>
+      <button id="protectKiBtn" style="margin-left:8px">Protect Ki (simulate HSM)</button>
+    </div>
+    <p><small>LocalStorage simulates poor app/storage practise. "Protect Ki" encrypts Ki with a non-exportable key (simulated HSM).</small></p>
+  </div>
+
+  <div class="card">
+    <h3>Operator Provisioning</h3>
+    <div>Provisioning mode:
+      <select id="provMode">
+        <option value="secure">Secure (signed/encrypted)</option>
+        <option value="insecure">Insecure (logs plaintext)</option>
+      </select>
+    </div>
+    <div style="margin-top:8px">
+      <button id="provBtn">Simulate Provisioning</button>
+    </div>
+    <p><small>If insecure, the mock Ki will appear in operator logs (simulated).</small></p>
+  </div>
+
+  <div class="card">
+    <h3>Device Debug / Console</h3>
+    <div>Debug mode: <span id="debugState">OFF</span></div>
+    <div style="margin-top:8px">
+      <button id="toggleDebugBtn">Toggle Debug Mode</button>
+      <button id="attackerConsoleBtn" style="margin-left:8px">Attacker tries console read</button>
+    </div>
+    <p><small>Leaving debug enabled allows privileged read access in this simulation.</small></p>
+  </div>
+
+  <div class="card">
+    <h3>Malicious App / Other Tab</h3>
+    <div>Malicious page can read <code>localStorage</code> if Ki is stored there.</div>
+    <div style="margin-top:8px">
+      <button id="maliciousReadBtn">Malicious page attempts read</button>
+    </div>
+    <p><small>Shows why secrets must not be kept in plain storage accessible to other apps/pages.</small></p>
+  </div>
+
+  <div class="card" style="grid-column:1/-1">
+    <h3>Simulation Log / Operator Console</h3>
+    <pre id="log" style="height:180px">-- logs --</pre>
+    <div style="margin-top:8px">
+      <button id="clearLogBtn">Clear Log</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+ SAFE SIMULATION:
+ - msRawKi is a MOCK hex string only for demonstration.
+ - "Protect Ki" uses WebCrypto generateKey with extractable:false to simulate non-exportable storage.
+ - No real SIM or real Ki extraction provided.
+*/
+
+const msRawKi = 'deadbeefcafebabe0011223344556677'; // MOCK Ki
+let kiProtected = false;
+let msCryptoKey = null;      // non-exportable key handle in WebCrypto
+let msEncryptedKi = null;    // ciphertext stored when protected
+
+const logEl = document.getElementById('log');
+function log(msg){
+  const t = new Date().toLocaleTimeString();
+  logEl.textContent = `[${t}] ${msg}\n` + logEl.textContent;
+}
+
+// display placeholder for Ki (teacher may show/hide)
+document.getElementById('msKiDisplay').textContent = '[protected simulation]';
+
+// BUTTONS
+document.getElementById('storeLocalBtn').addEventListener('click', () => {
+  // store Ki in localStorage (INSECURE)
+  try {
+    localStorage.setItem('sim_demo_Ki', msRawKi);
+    log('INSECURE: Ki stored in localStorage (simulated).');
+    alert('Ki stored in localStorage (insecure). Demonstration only.');
+  } catch(e) {
+    alert('localStorage unavailable');
+  }
+});
+
+document.getElementById('protectKiBtn').addEventListener('click', async () => {
+  if(kiProtected){
+    alert('Ki already protected in this simulation.');
+    return;
+  }
+  // create a non-exportable AES-GCM key to simulate HSM/non-exportable protection
+  msCryptoKey = await crypto.subtle.generateKey(
+    { name: 'AES-GCM', length: 256 },
+    false, // non-extractable: simulate HSM/non-exportable
+    ['encrypt','decrypt']
+  );
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder().encode(msRawKi);
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, msCryptoKey, enc);
+  // store ciphertext along with iv (we'll just keep ct and iv concatenated)
+  // (for demo we keep iv in a closure)
+  msEncryptedKi = { ct, iv };
+  kiProtected = true;
+  // simulate removing raw Ki from accessible place
+  // (we keep the demo variable msRawKi unchanged because it's a mock; instructor can stress that real HSM would not allow raw Ki)
+  document.getElementById('msKiDisplay').textContent = '[encrypted in HSM-like store]';
+  log('Ki protected (simulated non-exportable storage). Attempts to export will fail in simulation.');
+  alert('Ki now protected (simulated). Export attempts will be blocked.');
+});
+
+document.getElementById('provBtn').addEventListener('click', () => {
+  const mode = document.getElementById('provMode').value;
+  if(mode === 'secure'){
+    log('Provisioning done securely: Ki delivered encrypted/signed (simulated).');
+    alert('Provisioning: secure mode (simulated). Ki NOT logged.');
+  } else {
+    // insecure provisioning: operator logs Ki in plaintext (simulated)
+    log('INSECURE PROVISIONING: Operator log contains Ki: ' + msRawKi);
+    alert('Provisioning: INSECURE mode — Ki appears in operator logs (simulated).');
+  }
+});
+
+// Debug toggle and attacker console attempt
+let debugOn = false;
+document.getElementById('toggleDebugBtn').addEventListener('click', () => {
+  debugOn = !debugOn;
+  document.getElementById('debugState').textContent = debugOn ? 'ON' : 'OFF';
+  log('Debug mode set to ' + (debugOn ? 'ON (insecure demo)' : 'OFF (secure)'));
+});
+
+document.getElementById('attackerConsoleBtn').addEventListener('click', async () => {
+  if(debugOn){
+    // debug mode reveals Ki in "console" (simulated privileged access)
+    log('ATTACK: Attacker console read Ki via debug: ' + msRawKi);
+    alert('Attacker console READS Ki (simulated) because debug was ON.');
+  } else {
+    // blocked when debug off; if Ki protected we show encryption prevents read
+    if(kiProtected){
+      log('ATTACK: Attacker console attempted read — Ki is protected (simulated) and not revealed.');
+      alert('Attempt blocked: Ki protected (simulated HSM).');
+    } else {
+      log('ATTACK: Attacker console attempt failed — debug is OFF, Ki not revealed.');
+      alert('Attempt failed: debug OFF and Ki not in accessible storage.');
+    }
+  }
+});
+
+// Malicious app/tab tries to read localStorage
+document.getElementById('maliciousReadBtn').addEventListener('click', () => {
+  const stored = localStorage.getItem('sim_demo_Ki');
+  if(stored){
+    log('MALICIOUS APP: Read Ki from localStorage: ' + stored);
+    alert('Malicious app successfully read Ki from localStorage (simulated).');
+  } else {
+    log('MALICIOUS APP: No Ki in localStorage; cannot read.');
+    alert('Malicious app could NOT find Ki in localStorage.');
+  }
+});
+
+// Clear log
+document.getElementById('clearLogBtn').addEventListener('click', ()=> logEl.textContent = '-- logs cleared --\n');
+
+</script>
+</body>
+</html>

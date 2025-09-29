@@ -1,0 +1,32 @@
+{"timestamp": "20:22:43", "event": "HLR: Registered 0745131917 with IMSI=iuyuiyuiyuiy"}
+{"timestamp": "20:22:55", "event": "HLR: Registered 0729225710 with IMSI=udgufjk"}
+{"timestamp": "20:23:14", "event": "MSC:MSC1 initiating call from 0745131917 to 0729225710"}
+{"timestamp": "20:23:18", "event": "Radio: Mobile 0745131917 sends RACH request"}
+{"timestamp": "20:23:22", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "20:23:26", "event": "Radio: Mobile 0745131917 switches to SDCCH"}
+{"timestamp": "20:23:30", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "20:23:34", "event": "Originating Mobile 0745131917 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "20:23:34", "event": "VLR:VLR1: 0745131917 not found locally, querying HLR"}
+{"timestamp": "20:23:38", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "20:23:42", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "20:23:46", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "20:23:50", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "20:23:54", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "20:23:58", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "20:23:58", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "20:23:58", "event": "VLR:VLR1: 0745131917 registered"}
+{"timestamp": "20:24:02", "event": "MSC: Querying VLR/HLR for 0729225710"}
+{"timestamp": "20:24:02", "event": "Destination Mobile 0729225710 not found locally. Querying HLR"}
+{"timestamp": "20:24:02", "event": "VLR:VLR1: 0729225710 not found locally, querying HLR"}
+{"timestamp": "20:24:06", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "20:24:10", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "20:24:14", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "20:24:18", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "20:24:22", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "20:24:26", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "20:24:26", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "20:24:26", "event": "VLR:VLR1: 0729225710 registered"}
+{"timestamp": "20:24:30", "event": "Paging: Locate 0729225710 on radio channels"}
+{"timestamp": "20:24:34", "event": "Radio: Assign Traffic Channel (TCH)"}
+{"timestamp": "20:24:38", "event": "Call Setup Complete: 0745131917 \u2194 0729225710"}
+{"timestamp": "20:24:38", "event": "TCH active, conversation ongoing\n"}

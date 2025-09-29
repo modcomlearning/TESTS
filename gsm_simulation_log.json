@@ -1,0 +1,305 @@
+{"timestamp": "15:32:23", "event": "HLR: Registered subscriber IMSI=IMSI001, MSISDN=0729225710"}
+{"timestamp": "15:32:38", "event": "HLR: Registered subscriber IMSI=IMSI002, MSISDN=0745131917"}
+{"timestamp": "15:33:03", "event": "MSC:MSC1 initiating call from IMSI=IMSI001 to IMSI=IMSI002"}
+{"timestamp": "15:33:07", "event": "Radio: Mobile A sends RACH request"}
+{"timestamp": "15:33:11", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "15:33:15", "event": "Radio: Mobile A switches to SDCCH"}
+{"timestamp": "15:33:19", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "15:33:23", "event": "VLR:VLR1: Subscriber IMSI=IMSI001 not found locally, querying HLR"}
+{"timestamp": "15:33:27", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "15:33:31", "event": "SS7 Query HLR for subscriber IMSI=IMSI001"}
+{"timestamp": "15:33:31", "event": "SCCP: Routing MSC \u2192 HLR"}
+{"timestamp": "15:33:35", "event": "TCAP: Transaction for location request"}
+{"timestamp": "15:33:39", "event": "MAP: 'Provide Subscriber Location'"}
+{"timestamp": "15:33:43", "event": "HLR: Subscriber IMSI=IMSI001 not registered in any VLR"}
+{"timestamp": "15:33:43", "event": "HLR: Updated location of IMSI=IMSI001 to VLR1"}
+{"timestamp": "15:33:43", "event": "VLR:VLR1: Subscriber IMSI=IMSI001 registered"}
+{"timestamp": "15:33:47", "event": "MSC: Querying VLR/HLR for IMSI=IMSI002"}
+{"timestamp": "15:33:47", "event": "VLR:VLR1: Subscriber IMSI=IMSI002 not found locally, querying HLR"}
+{"timestamp": "15:33:51", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "15:33:55", "event": "SS7 Query HLR for subscriber IMSI=IMSI002"}
+{"timestamp": "15:33:55", "event": "SCCP: Routing MSC \u2192 HLR"}
+{"timestamp": "15:33:59", "event": "TCAP: Transaction for location request"}
+{"timestamp": "15:34:03", "event": "MAP: 'Provide Subscriber Location'"}
+{"timestamp": "15:34:07", "event": "HLR: Subscriber IMSI=IMSI002 not registered in any VLR"}
+{"timestamp": "15:34:07", "event": "HLR: Updated location of IMSI=IMSI002 to VLR1"}
+{"timestamp": "15:34:07", "event": "VLR:VLR1: Subscriber IMSI=IMSI002 registered"}
+{"timestamp": "15:34:11", "event": "Paging: Locate Mobile B on radio channels"}
+{"timestamp": "15:34:15", "event": "Radio: Assign TCH for call"}
+{"timestamp": "15:34:19", "event": "Call Setup Complete: Mobile A \u2194 Mobile B"}
+{"timestamp": "15:34:19", "event": "TCH active, conversation ongoing\n"}
+{"timestamp": "15:37:41", "event": "HLR: Registered 0729225710 with IMSI=IMSI001"}
+{"timestamp": "15:37:55", "event": "HLR: Registered 0745131917 with IMSI=iMSI002"}
+{"timestamp": "15:38:23", "event": "MSC:MSC1 initiating call from 0729225710 to 0745131917"}
+{"timestamp": "15:38:27", "event": "Radio: Mobile 0729225710 sends RACH request"}
+{"timestamp": "15:38:31", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "15:38:35", "event": "Radio: Mobile 0729225710 switches to SDCCH"}
+{"timestamp": "15:38:39", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "15:38:43", "event": "Originating Mobile 0729225710 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "15:38:43", "event": "VLR:VLR1: 0729225710 not found locally, querying HLR"}
+{"timestamp": "15:38:47", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "15:38:51", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "15:38:55", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "15:38:59", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "15:39:03", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "15:39:07", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "15:39:07", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "15:39:07", "event": "VLR:VLR1: 0729225710 registered"}
+{"timestamp": "15:39:11", "event": "MSC: Querying VLR/HLR for 0745131917"}
+{"timestamp": "15:39:11", "event": "Destination Mobile 0745131917 not found locally. Querying HLR"}
+{"timestamp": "15:39:11", "event": "VLR:VLR1: 0745131917 not found locally, querying HLR"}
+{"timestamp": "15:39:15", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "15:39:20", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "15:39:24", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "15:39:28", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "15:39:32", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "15:39:36", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "15:39:36", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "15:39:36", "event": "VLR:VLR1: 0745131917 registered"}
+{"timestamp": "15:39:40", "event": "Paging: Locate 0745131917 on radio channels"}
+{"timestamp": "15:39:44", "event": "Radio: Assign Traffic Channel (TCH)"}
+{"timestamp": "15:39:48", "event": "Call Setup Complete: 0729225710 \u2194 0745131917"}
+{"timestamp": "15:39:48", "event": "TCH active, conversation ongoing\n"}
+{"timestamp": "15:52:35", "event": "HLR: Registered 0729225710 with IMSI=IMSO0000001 and Ki"}
+{"timestamp": "15:53:15", "event": "HLR: Registered 0745131917 with IMSI=IMSI00000002 and Ki"}
+{"timestamp": "15:53:40", "event": "MSC:MSC1 initiating call from 0729225710 to 0745131917"}
+{"timestamp": "15:53:44", "event": "Radio: Mobile 0729225710 sends RACH request"}
+{"timestamp": "15:53:48", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "15:53:52", "event": "Radio: Mobile 0729225710 switches to SDCCH"}
+{"timestamp": "15:53:56", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "15:54:00", "event": "Originating Mobile 0729225710 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "15:54:00", "event": "VLR:VLR1: 0729225710 not found locally, querying HLR"}
+{"timestamp": "15:54:04", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "15:54:08", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "15:54:12", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "15:54:16", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "15:54:20", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "15:54:24", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "15:54:24", "event": "EIR: IMSI=IMSO0000001 is allowed"}
+{"timestamp": "15:54:24", "event": "AUC: Generated RAND=241213, SRES=201242, Kc=241247"}
+{"timestamp": "15:54:28", "event": "MSC: Challenge 0729225710 with RAND=241213"}
+{"timestamp": "15:54:32", "event": "VLR:VLR1: 0729225710 authenticated successfully!"}
+{"timestamp": "15:54:32", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "15:54:36", "event": "MSC: Querying VLR/HLR for 0745131917"}
+{"timestamp": "15:54:36", "event": "Destination Mobile 0745131917 not found locally. Querying HLR"}
+{"timestamp": "15:54:36", "event": "VLR:VLR1: 0745131917 not found locally, querying HLR"}
+{"timestamp": "15:54:40", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "15:54:44", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "15:54:48", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "15:54:52", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "15:54:56", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "15:55:00", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "15:55:00", "event": "EIR: IMSI=IMSI00000002 is allowed"}
+{"timestamp": "15:55:00", "event": "AUC: Generated RAND=956895, SRES=103380, Kc=956939"}
+{"timestamp": "15:55:04", "event": "MSC: Challenge 0745131917 with RAND=956895"}
+{"timestamp": "15:55:08", "event": "VLR:VLR1: 0745131917 authenticated successfully!"}
+{"timestamp": "15:55:08", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "15:55:12", "event": "Paging: Locate 0745131917 on radio channels"}
+{"timestamp": "15:55:16", "event": "Radio: Assign Traffic Channel (TCH)"}
+{"timestamp": "15:55:20", "event": "Call Setup Complete: 0729225710 \u2194 0745131917"}
+{"timestamp": "15:55:20", "event": "TCH active, conversation ongoing\n"}
+{"timestamp": "15:58:39", "event": "HLR: Registered 0729225710 with IMSI=iMSI001 and Ki"}
+{"timestamp": "15:59:00", "event": "HLR: Registered 0745131917 with IMSI=iMSI002 and Ki"}
+{"timestamp": "15:59:20", "event": "MSC:MSC1 initiating call from 0729225710 to 0745131917"}
+{"timestamp": "15:59:24", "event": "Radio: Mobile 0729225710 sends RACH request"}
+{"timestamp": "15:59:28", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "15:59:32", "event": "Radio: Mobile 0729225710 switches to SDCCH"}
+{"timestamp": "15:59:36", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "15:59:40", "event": "Originating Mobile 0729225710 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "15:59:40", "event": "VLR:VLR1: 0729225710 not found locally, querying HLR"}
+{"timestamp": "15:59:44", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "15:59:48", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "15:59:52", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "15:59:56", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:00:00", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:00:04", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "16:00:04", "event": "EIR: IMSI=iMSI001 is allowed"}
+{"timestamp": "16:00:04", "event": "AUC: Generated challenge RAND=579645"}
+{"timestamp": "16:00:08", "event": "MSC/VLR: Sending RAND=579645 to mobile 0729225710"}
+{"timestamp": "16:00:12", "event": "Mobile 0729225710: Calculates SRES=707930 and sends back"}
+{"timestamp": "16:00:16", "event": "VLR:VLR1: 0729225710 authenticated successfully!"}
+{"timestamp": "16:00:16", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "16:00:20", "event": "MSC: Querying VLR/HLR for 0745131917"}
+{"timestamp": "16:00:20", "event": "Destination Mobile 0745131917 not found locally. Querying HLR"}
+{"timestamp": "16:00:20", "event": "VLR:VLR1: 0745131917 not found locally, querying HLR"}
+{"timestamp": "16:00:24", "event": "SS7: SCCP \u2192 TCAP \u2192 MAP messages for subscriber info"}
+{"timestamp": "16:00:28", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "16:00:32", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "16:00:36", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:00:40", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:00:44", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "16:00:44", "event": "EIR: IMSI=iMSI002 is allowed"}
+{"timestamp": "16:00:44", "event": "AUC: Generated challenge RAND=940492"}
+{"timestamp": "16:00:48", "event": "MSC/VLR: Sending RAND=940492 to mobile 0745131917"}
+{"timestamp": "16:00:52", "event": "Mobile 0745131917: Calculates SRES=417884 and sends back"}
+{"timestamp": "16:00:56", "event": "VLR:VLR1: 0745131917 authenticated successfully!"}
+{"timestamp": "16:00:56", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "16:01:00", "event": "Paging: Locate 0745131917 on radio channels"}
+{"timestamp": "16:01:04", "event": "Radio: Assign Traffic Channel (TCH)"}
+{"timestamp": "16:01:08", "event": "Call Setup Complete: 0729225710 \u2194 0745131917"}
+{"timestamp": "16:01:08", "event": "TCH active, conversation ongoing\n"}
+{"timestamp": "16:38:41", "event": "HLR: Registered 0729225710 with IMSI=IMSI001 and Ki"}
+{"timestamp": "16:39:01", "event": "HLR: Registered 0745131917 with IMSI=IMSI002 and Ki"}
+{"timestamp": "16:39:28", "event": "MSC:MSC1 initiating call from 0729225710 to 0745131917"}
+{"timestamp": "16:39:32", "event": "Radio: Mobile 0729225710 sends RACH request"}
+{"timestamp": "16:39:36", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "16:39:40", "event": "Radio: Mobile 0729225710 switches to SDCCH"}
+{"timestamp": "16:39:44", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "16:39:48", "event": "Originating Mobile 0729225710 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "16:39:48", "event": "VLR:VLR1: Checking subscriber 0729225710"}
+{"timestamp": "16:39:52", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "16:39:56", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "16:40:00", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:40:04", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:40:08", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "16:40:08", "event": "EIR: IMSI=IMSI001 is allowed"}
+{"timestamp": "16:40:08", "event": "AUC: Generated challenge RAND=646102"}
+{"timestamp": "16:40:12", "event": "MSC/VLR: Sending RAND=646102 to mobile 0729225710"}
+{"timestamp": "16:40:16", "event": "Mobile 0729225710: Calculates SRES=554576 and sends back"}
+{"timestamp": "16:40:20", "event": "MSC/VLR: Expected SRES=554576, Received SRES=554576"}
+{"timestamp": "16:40:24", "event": "VLR:VLR1: 0729225710 authenticated successfully!"}
+{"timestamp": "16:40:24", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "16:40:28", "event": "MSC: Querying VLR/HLR for 0745131917"}
+{"timestamp": "16:40:28", "event": "Destination Mobile 0745131917 not found locally. Querying HLR"}
+{"timestamp": "16:40:28", "event": "VLR:VLR1: Checking subscriber 0745131917"}
+{"timestamp": "16:40:32", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "16:40:36", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "16:40:40", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:40:44", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:40:48", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "16:40:48", "event": "EIR: IMSI=IMSI002 is allowed"}
+{"timestamp": "16:40:48", "event": "AUC: Generated challenge RAND=301812"}
+{"timestamp": "16:40:52", "event": "MSC/VLR: Sending RAND=301812 to mobile 0745131917"}
+{"timestamp": "16:40:56", "event": "Mobile 0745131917: Calculates SRES=818188 and sends back"}
+{"timestamp": "16:41:00", "event": "MSC/VLR: Expected SRES=818188, Received SRES=818188"}
+{"timestamp": "16:41:04", "event": "VLR:VLR1: 0745131917 authenticated successfully!"}
+{"timestamp": "16:41:04", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "16:41:08", "event": "Paging: Locate 0745131917 on radio channels"}
+{"timestamp": "16:41:12", "event": "Radio: Assign Traffic Channel (TCH)"}
+{"timestamp": "16:41:16", "event": "Call Setup Complete: 0729225710 \u2194 0745131917"}
+{"timestamp": "16:41:16", "event": "TCH active, conversation ongoing\n"}
+{"timestamp": "16:45:19", "event": "HLR: Registered 0729225710 with IMSI=IMSI001 and Ki"}
+{"timestamp": "16:45:40", "event": "HLR: Registered 0745131917 with IMSI=IMSI002 and Ki"}
+{"timestamp": "16:46:06", "event": "MSC: Starting call from 0729225710 to 0745131917"}
+{"timestamp": "16:46:10", "event": "Radio: Mobile 0729225710 sends RACH request"}
+{"timestamp": "16:46:14", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "16:46:18", "event": "Radio: Mobile 0729225710 switches to SDCCH"}
+{"timestamp": "16:46:22", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "16:46:26", "event": "Originating Mobile 0729225710 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "16:46:26", "event": "VLR:VLR1: Checking subscriber 0729225710"}
+{"timestamp": "16:46:30", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "16:46:34", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "16:46:38", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:46:42", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:46:46", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "16:46:46", "event": "EIR: IMSI=IMSI001 is allowed"}
+{"timestamp": "16:46:46", "event": "AUC: Generated challenge RAND=583080"}
+{"timestamp": "16:46:50", "event": "MSC/VLR: Sending RAND=583080 to mobile 0729225710"}
+{"timestamp": "16:46:54", "event": "Mobile 0729225710: Calculates SRES=815040 and sends back"}
+{"timestamp": "16:46:58", "event": "MSC/VLR: Expected SRES=815040, Received SRES=815040"}
+{"timestamp": "16:47:02", "event": "VLR:VLR1: 0729225710 authenticated successfully!"}
+{"timestamp": "16:47:02", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "16:47:02", "event": "VLR: Assigned temporary TMSI=5358 to 0729225710"}
+{"timestamp": "16:47:06", "event": "Destination Mobile 0745131917 not found locally. Registering via VLR/HLR"}
+{"timestamp": "16:47:06", "event": "VLR:VLR1: Checking subscriber 0745131917"}
+{"timestamp": "16:47:10", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "16:47:14", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "16:47:18", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:47:22", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:47:26", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "16:47:26", "event": "EIR: IMSI=IMSI002 is allowed"}
+{"timestamp": "16:47:26", "event": "AUC: Generated challenge RAND=260742"}
+{"timestamp": "16:47:30", "event": "MSC/VLR: Sending RAND=260742 to mobile 0745131917"}
+{"timestamp": "16:47:34", "event": "Mobile 0745131917: Calculates SRES=159258 and sends back"}
+{"timestamp": "16:47:38", "event": "MSC/VLR: Expected SRES=159258, Received SRES=159258"}
+{"timestamp": "16:47:42", "event": "VLR:VLR1: 0745131917 authenticated successfully!"}
+{"timestamp": "16:47:42", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "16:47:42", "event": "VLR: Assigned temporary TMSI=8466 to 0745131917"}
+{"timestamp": "16:47:46", "event": "BSC BSC1: Instructing BTS BTS1 to page mobile 0745131917"}
+{"timestamp": "16:47:50", "event": "BTS BTS1: Broadcasting page on RACH/BCCH for TMSI=8466"}
+{"timestamp": "16:47:54", "event": "Mobile 0745131917: Receives page, responds on RACH/SDCCH"}
+{"timestamp": "16:47:58", "event": "TCH assigned: 0729225710 \u2194 0745131917, call ongoing\n"}
+{"timestamp": "16:52:06", "event": "HLR: Registered 0729225710 with IMSI=IMSI001 and Ki"}
+{"timestamp": "16:52:24", "event": "HLR: Registered 0745131917 with IMSI=IMSI002 and Ki"}
+{"timestamp": "16:53:38", "event": "MSC: Starting call from 0729225710 to 0745131917"}
+{"timestamp": "16:53:42", "event": "Radio: Mobile 0729225710 sends RACH request"}
+{"timestamp": "16:53:46", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "16:53:50", "event": "Radio: Mobile 0729225710 switches to SDCCH"}
+{"timestamp": "16:53:54", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "16:53:58", "event": "Originating Mobile 0729225710 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "16:53:58", "event": "VLR:VLR1: Checking subscriber 0729225710"}
+{"timestamp": "16:54:02", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "16:54:06", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "16:54:10", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:54:14", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:54:18", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "16:54:18", "event": "EIR: IMSI=IMSI001 is allowed"}
+{"timestamp": "16:54:18", "event": "AUC: Generated challenge RAND=954624"}
+{"timestamp": "16:54:22", "event": "MSC/VLR: Sending RAND=954624 to mobile 0729225710"}
+{"timestamp": "16:54:26", "event": "Mobile 0729225710: Calculates SRES=698112 and sends back"}
+{"timestamp": "16:54:30", "event": "MSC/VLR: Expected SRES=698112, Received SRES=698112"}
+{"timestamp": "16:54:34", "event": "VLR:VLR1: 0729225710 authenticated successfully!"}
+{"timestamp": "16:54:34", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "16:54:34", "event": "VLR: Assigned temporary TMSI=8630 to 0729225710"}
+{"timestamp": "16:54:38", "event": "Originating Mobile 0729225710 successfully authenticated (TMSI=8630)\n"}
+{"timestamp": "16:54:38", "event": "Destination Mobile 0745131917 not found locally. Registering via VLR/HLR"}
+{"timestamp": "16:54:38", "event": "VLR:VLR1: Checking subscriber 0745131917"}
+{"timestamp": "16:54:42", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "16:54:46", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "16:54:50", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "16:54:54", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "16:54:58", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "16:54:58", "event": "EIR: IMSI=IMSI002 is allowed"}
+{"timestamp": "16:54:58", "event": "AUC: Generated challenge RAND=276694"}
+{"timestamp": "16:55:02", "event": "MSC/VLR: Sending RAND=276694 to mobile 0745131917"}
+{"timestamp": "16:55:06", "event": "Mobile 0745131917: Calculates SRES=663306 and sends back"}
+{"timestamp": "16:55:10", "event": "MSC/VLR: Expected SRES=663306, Received SRES=663306"}
+{"timestamp": "16:55:14", "event": "VLR:VLR1: 0745131917 authenticated successfully!"}
+{"timestamp": "16:55:14", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "16:55:14", "event": "VLR: Assigned temporary TMSI=1097 to 0745131917"}
+{"timestamp": "16:55:18", "event": "BSC BSC1: Instructing BTS BTS1 to page mobile 0745131917"}
+{"timestamp": "16:55:22", "event": "BTS BTS1: Broadcasting page on RACH/BCCH for TMSI=1097"}
+{"timestamp": "16:55:26", "event": "Mobile 0745131917: Receives page, responds on RACH/SDCCH"}
+{"timestamp": "16:55:30", "event": "TCH assigned: 0729225710 \u2194 0745131917, call ongoing\n"}
+{"timestamp": "21:32:04", "event": "HLR: Registered 0729225710 with IMSI=iMSI001 and Ki"}
+{"timestamp": "21:32:32", "event": "HLR: Registered 0745131917 with IMSI=IMSI002 and Ki"}
+{"timestamp": "21:32:54", "event": "MSC: Starting call from 0729225710 to 0745131917"}
+{"timestamp": "21:32:58", "event": "Radio: Mobile 0729225710 sends RACH request"}
+{"timestamp": "21:33:02", "event": "Radio: BTS broadcasts BCCH"}
+{"timestamp": "21:33:06", "event": "Radio: Mobile 0729225710 switches to SDCCH"}
+{"timestamp": "21:33:10", "event": "BTS \u2192 BSC \u2192 MSC signaling forwarded"}
+{"timestamp": "21:33:14", "event": "Originating Mobile 0729225710 not authenticated. Registering via VLR/HLR"}
+{"timestamp": "21:33:14", "event": "VLR:VLR1: Checking subscriber 0729225710"}
+{"timestamp": "21:33:18", "event": "SS7: MSC queries HLR for 0729225710"}
+{"timestamp": "21:33:22", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "21:33:26", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "21:33:30", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "21:33:34", "event": "HLR: 0729225710 not registered in any VLR"}
+{"timestamp": "21:33:34", "event": "EIR: IMSI=iMSI001 is allowed"}
+{"timestamp": "21:33:34", "event": "AUC: Generated challenge RAND=161547"}
+{"timestamp": "21:33:38", "event": "MSC/VLR: Sending RAND=161547 to mobile 0729225710"}
+{"timestamp": "21:33:42", "event": "Mobile 0729225710: Calculates SRES=308453 and sends back"}
+{"timestamp": "21:33:46", "event": "MSC/VLR: Expected SRES=308453, Received SRES=308453"}
+{"timestamp": "21:33:50", "event": "VLR:VLR1: 0729225710 authenticated successfully!"}
+{"timestamp": "21:33:50", "event": "HLR: Updated location of 0729225710 to VLR1"}
+{"timestamp": "21:33:50", "event": "VLR: Assigned temporary TMSI=9823 to 0729225710"}
+{"timestamp": "21:33:54", "event": "Originating Mobile 0729225710 successfully authenticated (TMSI=9823)\n"}
+{"timestamp": "21:33:54", "event": "Destination Mobile 0745131917 not found locally. Registering via VLR/HLR"}
+{"timestamp": "21:33:54", "event": "VLR:VLR1: Checking subscriber 0745131917"}
+{"timestamp": "21:33:58", "event": "SS7: MSC queries HLR for 0745131917"}
+{"timestamp": "21:34:02", "event": "SS7 Layer: SCCP - routing MSC \u2192 HLR"}
+{"timestamp": "21:34:06", "event": "SS7 Layer: TCAP - transaction for location request"}
+{"timestamp": "21:34:10", "event": "SS7 Layer: MAP - 'Provide Subscriber Location'"}
+{"timestamp": "21:34:14", "event": "HLR: 0745131917 not registered in any VLR"}
+{"timestamp": "21:34:14", "event": "EIR: IMSI=IMSI002 is allowed"}
+{"timestamp": "21:34:14", "event": "AUC: Generated challenge RAND=516518"}
+{"timestamp": "21:34:18", "event": "MSC/VLR: Sending RAND=516518 to mobile 0745131917"}
+{"timestamp": "21:34:22", "event": "Mobile 0745131917: Calculates SRES=960486 and sends back"}
+{"timestamp": "21:34:26", "event": "MSC/VLR: Expected SRES=960486, Received SRES=960486"}
+{"timestamp": "21:34:30", "event": "VLR:VLR1: 0745131917 authenticated successfully!"}
+{"timestamp": "21:34:30", "event": "HLR: Updated location of 0745131917 to VLR1"}
+{"timestamp": "21:34:30", "event": "VLR: Assigned temporary TMSI=8775 to 0745131917"}
+{"timestamp": "21:34:34", "event": "BSC BSC1: Instructing BTS BTS1 to page mobile 0745131917"}
+{"timestamp": "21:34:38", "event": "BTS BTS1: Broadcasting page on RACH/BCCH for TMSI=8775"}
+{"timestamp": "21:34:42", "event": "Mobile 0745131917: Receives page, responds on RACH/SDCCH"}
+{"timestamp": "21:34:46", "event": "TCH assigned: 0729225710 \u2194 0745131917, call ongoing\n"}

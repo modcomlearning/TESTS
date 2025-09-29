@@ -1,0 +1,349 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>Interactive GSM 2G Flow Demo — Advanced (Teaching)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+  body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;margin:0;background:#0b1220;color:#e6eef8}
+  header{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:12px}
+  header h1{font-size:16px;margin:0}
+  main{display:flex;gap:12px;padding:12px;height:calc(100vh - 72px);box-sizing:border-box}
+  #left{flex:1;display:flex;flex-direction:column;gap:12px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  #diagram{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px;position:relative;min-height:220px}
+  .node{min-width:120px;padding:10px;border-radius:10px;text-align:center;border:2px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.01)}
+  .node h3{margin:4px 0;font-size:14px}
+  .node p{margin:0;font-size:12px;color:#a9bfdf}
+  svg#arrows{position:absolute;inset:0;pointer-events:none}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#0e1622;border:1px solid rgba(255,255,255,0.03);color:#e6eef8;padding:8px 10px;border-radius:8px;cursor:pointer}
+  button.primary{background:linear-gradient(90deg,#2b88ff,#7fb0ff);border:none;color:#021028}
+  .small{font-size:13px;padding:6px 8px}
+  #right{width:420px;display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;gap:10px;align-items:center}
+  label{font-size:13px}
+  input[type=range]{width:160px}
+  .log{height:240px;overflow:auto;background:#030612;border-radius:8px;padding:8px;font-size:13px;border:1px solid rgba(255,255,255,0.02);color:#cfe3ff}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:6px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+  .status-encrypted{color:#6be18a;font-weight:700}
+  .status-clear{color:#ffb86b;font-weight:700}
+  .muted{color:#9fb2d6;font-size:13px}
+  .smallinput{width:100%;padding:6px;margin-top:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#e6eef8}
+  .chip{display:inline-block;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);margin-right:6px;font-size:12px}
+  footer{padding:8px;text-align:center;color:#9fb2d6;font-size:13px;border-top:1px solid rgba(255,255,255,0.02)}
+  @media (max-width:1000px){main{flex-direction:column}#right{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Interactive GSM 2G Flow Demo — Advanced Classroom</h1>
+</header>
+
+<main>
+  <div id="left">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <strong>Mobile (MS) / Network</strong>
+          <div class="muted">Simulate paging, listen to BCCH, dial, and observe channel & payload visibility</div>
+        </div>
+        <div style="text-align:right">
+          <div class="chip" id="cellInfo">Cell: —</div>
+          <div class="chip" id="mccmnc">MCC/MNC: —</div>
+        </div>
+      </div>
+
+      <div id="diagram" style="margin-top:12px">
+        <div id="ms" class="node"><h3>MS (Mobile)</h3><p id="msInfo">IMSI: <span id="imsiDisplay">001010123456789</span><br/>TMSI: <span id="tmsiDisplay">—</span></p></div>
+        <div id="bts" class="node"><h3>BTS</h3><p>Air: BCCH / CCCH / SDCCH / TCH</p></div>
+        <div id="bsc" class="node"><h3>BSC</h3><p>Abis signaling</p></div>
+        <div id="msc" class="node"><h3>MSC</h3><p>MAP ↔ HLR/VLR</p></div>
+        <div id="hlr" class="node"><h3>HLR / VLR</h3><p>Subscriber DB</p></div>
+        <svg id="arrows"></svg>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:10px;align-items:center">
+        <div style="min-width:180px">
+          <label>Signal Strength: <span id="sigVal">-70 dBm</span></label><br/>
+          <input id="signal" type="range" min="-110" max="-40" value="-70"/>
+        </div>
+        <div style="min-width:160px">
+          <label>Network Delay (ms): <span id="delayVal">120</span></label><br/>
+          <input id="delay" type="range" min="20" max="1200" value="120"/>
+        </div>
+
+        <div>
+          <button class="small" id="listenBtn">Listen (BCCH)</button>
+          <button class="small primary" id="dialBtn">Dial ▶</button>
+          <button class="small" id="smsBtn">Send SMS ✉</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <strong>Live Timeline & Log</strong>
+          <div class="muted">Timestamps, channel, clear/encrypted, payload summary</div>
+        </div>
+        <div>
+          <button class="small" id="clearLog">Clear</button>
+        </div>
+      </div>
+      <div id="log" class="log"></div>
+    </div>
+
+  </div>
+
+  <aside id="right">
+    <div class="card">
+      <strong>Options / IMSI Handling</strong>
+      <div class="muted" style="margin-bottom:8px">Choose how the MS sends identity before/after auth</div>
+      <label>
+        <select id="imsiMode" class="smallinput">
+          <option value="tmsi">Use TMSI (preferred)</option>
+          <option value="imsi">Send IMSI in plain (shows exposure)</option>
+        </select>
+      </label>
+      <label style="margin-top:8px">Encryption (A5) after auth:
+        <select id="encMode" class="smallinput"><option value="simulate_on">Simulate ON</option><option value="simulate_off">Simulate OFF</option></select>
+      </label>
+      <div style="margin-top:6px" class="muted">Tip: set enc=off and imsi=plain to show immediate exposure on the air.</div>
+    </div>
+
+    <div class="card">
+      <strong>HLR / VLR (Editable)</strong>
+      <div class="muted">Edit Ki or MSISDN to demonstrate authentication mismatch or cloning</div>
+      <table>
+        <thead><tr><th>IMSI</th><th>MSISDN</th><th>TMSI</th></tr></thead>
+        <tbody id="hlrRows"></tbody>
+      </table>
+      <div style="margin-top:6px">
+        <input id="editImsi" class="smallinput" placeholder="IMSI (e.g. 001010123456789)"/>
+        <input id="editMsisdn" class="smallinput" placeholder="MSISDN (e.g. +254700000001)"/>
+        <input id="editKi" class="smallinput" placeholder="Ki (hex, demo)"/>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="small" id="addRow">Add/Update</button>
+          <button class="small" id="resetHLR">Reset DB</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Vulnerabilities (Teaching)</strong>
+      <div class="muted">Non-actionable summary — show students how flows map to weaknesses</div>
+      <ol style="font-size:13px">
+        <li><strong>IMSI exposure:</strong> IMSI sent in clear on air before TMSI assigned (if operator uses IMSI). Shows identity leakage.</li>
+        <li><strong>Fake BTS / IMSI-catchers:</strong> Because mutual authentication is absent, a rogue BTS can ask MS to reveal IMSI or force downgrade.</li>
+        <li><strong>Weak A3/A8 / A5:</strong> Early algorithms could leak Kc (educational only).</li>
+        <li><strong>SS7 / MAP risks:</strong> Unprotected signaling between MSC/HLR can leak location or be abused if network misconfigured.</li>
+      </ol>
+    </div>
+  </aside>
+</main>
+
+<footer>Interactive demo (educational only). Use Ctrl+I to popup current RAND / SRES / Kc for instructor debugging.</footer>
+
+<script>
+/* ---------- Demo state ---------- */
+let hlrDB = [
+  {imsi:"001010123456789", msisdn:"+254700000001", ki:"A1B2C3D4E5F60718293A4B5C6D7E8F90", tmsi:"0xC1C2C3C4"},
+  {imsi:"001010987654321", msisdn:"+254700000002", ki:"9F8E7D6C5B4A39281706F5E4D3C2B1A0", tmsi:"0xD1D2D3D4"}
+];
+let logEl = document.getElementById('log');
+let currentContext = {rand:null,sres:null,kc:null,imsi:hlrDB[0].imsi,tmsi:hlrDB[0].tmsi,ki:hlrDB[0].ki, cipher:false};
+let autoplay=false;
+
+/* ---------- UI refs ---------- */
+const signalSlider = document.getElementById('signal');
+const delaySlider = document.getElementById('delay');
+const sigVal = document.getElementById('sigVal');
+const delayVal = document.getElementById('delayVal');
+const cellInfo = document.getElementById('cellInfo');
+const mccmnc = document.getElementById('mccmnc');
+
+/* ---------- init ---------- */
+function renderHLRRows(){
+  const tbody = document.getElementById('hlrRows'); tbody.innerHTML='';
+  hlrDB.forEach((r, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.imsi}</td><td>${r.msisdn}</td><td>${r.tmsi}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+renderHLRRows();
+sigVal.textContent = signalSlider.value + ' dBm';
+delayVal.textContent = delaySlider.value;
+
+/* ---------- helpers ---------- */
+function appendLog(text, meta={clear:false, enc:false}){
+  const t = new Date().toLocaleTimeString();
+  const line = document.createElement('div');
+  line.style.padding='4px 0';
+  line.innerHTML = `<strong>[${t}]</strong> ${text} ${meta.enc ? '<span style="color:#6be18a">[encrypted]</span>' : '<span style="color:#ffb86b">[clear]</span>'}`;
+  logEl.prepend(line);
+}
+function randHex(len=16){ let s=''; for(let i=0;i<len;i++) s+=Math.floor(Math.random()*256).toString(16).padStart(2,'0'); return s.toUpperCase(); }
+function hexToBytes(h){ h=h.replace(/^0x/i,''); return new Uint8Array(h.match(/.{1,2}/g).map(x=>parseInt(x,16))); }
+function bytesToHex(b){ return Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase(); }
+
+/* Toy auth (non-crypto) */
+function toyAuth(rand, ki){
+  const r = hexToBytes(rand); const k = hexToBytes(ki);
+  const out = new Uint8Array(16);
+  for(let i=0;i<16;i++){ out[i] = ((r[i%r.length]||0) ^ (k[i%k.length]||0)) ^ ((i*19)&0xFF); }
+  const sres = bytesToHex(out.slice(0,4)); const kc = bytesToHex(out.slice(4,12));
+  return {sres,kc};
+}
+
+/* Arrow drawing (simple) */
+function ensureMarker(svg){ if(svg.querySelector('marker')) return; const defs = document.createElementNS('http://www.w3.org/2000/svg','defs'); const marker = document.createElementNS('http://www.w3.org/2000/svg','marker'); marker.setAttribute('id','arrowhead'); marker.setAttribute('markerWidth','10'); marker.setAttribute('markerHeight','10'); marker.setAttribute('refX','6'); marker.setAttribute('refY','3'); marker.setAttribute('orient','auto'); const p = document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d','M0,0 L0,6 L9,3 z'); p.setAttribute('fill','#2b88ff'); marker.appendChild(p); defs.appendChild(marker); svg.appendChild(defs); }
+function drawArrow(fromId, toId, label){
+  const svg = document.getElementById('arrows'); ensureMarker(svg);
+  function center(id){ const el = document.getElementById(id); const r = el.getBoundingClientRect(); const p = svg.getBoundingClientRect(); return {x: r.left + r.width/2 - p.left, y: r.top + r.height/2 - p.top}; }
+  const a = center(fromId), b = center(toId);
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  const mx = a.x + (b.x-a.x)/2, my = a.y + (b.y-a.y)/2 - 30;
+  path.setAttribute('d', `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`);
+  path.setAttribute('stroke','#2b88ff'); path.setAttribute('stroke-width','3'); path.setAttribute('fill','none'); path.setAttribute('marker-end','url(#arrowhead)');
+  svg.appendChild(path);
+  const text = document.createElementNS('http://www.w3.org/2000/svg','text'); text.setAttribute('x', mx+6); text.setAttribute('y', my-12); text.setAttribute('fill','#cfe3ff'); text.setAttribute('font-size','12'); text.textContent = label;
+  svg.appendChild(text);
+  setTimeout(()=>{ path.style.opacity=0.35; text.style.opacity=0.5; }, 1600);
+}
+
+/* ---------- Event wiring ---------- */
+signalSlider.addEventListener('input', ()=>{ sigVal.textContent = signalSlider.value + ' dBm'; });
+delaySlider.addEventListener('input', ()=>{ delayVal.textContent = delaySlider.value; });
+
+document.getElementById('listenBtn').addEventListener('click', ()=>{
+  // Simulate MS scanning BCCH and reading cell info
+  const cell = {mcc: '001', mnc: '01', lac: Math.floor(Math.random()*60000), cellid: Math.floor(Math.random()*5000)};
+  cellInfo.textContent = `Cell: LAC ${cell.lac} / Cell ${cell.cellid}`;
+  mccmnc.textContent = `MCC/MNC: ${cell.mcc}/${cell.mnc}`;
+  appendLog(`MS scanned BCCH -> received MCC=${cell.mcc}, MNC=${cell.mnc}, LAC=${cell.lac}, CellID=${cell.cellid}`, {enc:false});
+});
+
+document.getElementById('dialBtn').addEventListener('click', ()=> startCall());
+document.getElementById('smsBtn').addEventListener('click', ()=> startSMS());
+document.getElementById('clearLog').addEventListener('click', ()=> logEl.innerHTML='');
+
+document.getElementById('addRow').addEventListener('click', ()=>{
+  const imsi = document.getElementById('editImsi').value.trim();
+  const msisdn = document.getElementById('editMsisdn').value.trim();
+  const ki = document.getElementById('editKi').value.trim();
+  if(!imsi){ alert('IMSI required'); return; }
+  const idx = hlrDB.findIndex(r=>r.imsi===imsi);
+  if(idx>=0) hlrDB[idx] = {imsi, msisdn: msisdn||hlrDB[idx].msisdn, ki: ki||hlrDB[idx].ki, tmsi: hlrDB[idx].tmsi};
+  else hlrDB.push({imsi, msisdn: msisdn||'+000', ki: ki||'AABBCCDDEEFF00112233445566778899', tmsi:'0x'+Math.floor(Math.random()*0xFFFFFF).toString(16)});
+  renderHLRRows();
+  appendLog(`HLR DB updated for IMSI ${imsi}`, {enc:false});
+});
+document.getElementById('resetHLR').addEventListener('click', ()=>{ hlrDB = [
+  {imsi:"001010123456789", msisdn:"+254700000001", ki:"A1B2C3D4E5F60718293A4B5C6D7E8F90", tmsi:"0xC1C2C3C4"},
+  {imsi:"001010987654321", msisdn:"+254700000002", ki:"9F8E7D6C5B4A39281706F5E4D3C2B1A0", tmsi:"0xD1D2D3D4"}
+]; renderHLRRows(); appendLog('HLR DB reset',{}); });
+
+/* ---------- Flow logic with delays & signal loss ---------- */
+function networkDelay(){ return parseInt(delaySlider.value); }
+function lossProbability(){
+  // at -110dBm => high loss, at -40dBm => low
+  const s = parseInt(signalSlider.value);
+  const norm = (s + 110) / 70; // 0..1
+  return Math.max(0, 0.5 - norm*0.5); // 0..0.5
+}
+function sendMessage(from, to, label, payload={}, enc=false){
+  // Visual arrow + log with timestamp, respect signal loss and configured delay
+  drawArrow(from, to, label);
+  const loss = Math.random() < lossProbability();
+  const d = networkDelay();
+  appendLog(`${from} → ${to}: ${label} ${payload.summary ? '• '+payload.summary : ''}`, {enc:enc});
+  return new Promise((res)=>{
+    setTimeout(()=> {
+      if(loss){ appendLog(`*** Message LOST between ${from} and ${to} (simulated) — retransmit may occur)`, {enc:false}); res({ok:false, lost:true}); }
+      else { res({ok:true,lost:false}); }
+    }, d);
+  });
+}
+
+/* Call flow: simplified location update -> auth -> call setup */
+async function startCall(){
+  document.getElementById('arrows').innerHTML=''; logEl.innerHTML=''; appendLog('Starting call flow (MS initiates)', {});
+  // Step 1: MS RACH -> BTS (Paging/Channel request)
+  let imsiMode = document.getElementById('imsiMode').value; // 'tmsi' or 'imsi'
+  let encPref = document.getElementById('encMode').value; // 'simulate_on' or 'simulate_off'
+  const sendImsiPlain = (imsiMode==='imsi');
+  const expectCipher = (encPref==='simulate_on');
+
+  // 1: MS -> BTS (RACH/CCCH) with identity (IMSI or TMSI)
+  const idSent = sendImsiPlain ? currentContext.imsi : currentContext.tmsi || 'none';
+  const res1 = await sendMessage('ms','bts', 'RACH/CCCH: Location Update Request', {summary: `ID=${idSent}`}, false);
+  if(!res1.ok) { appendLog('MS will retry (RACH) due to loss',{}); await sendMessage('ms','bts','RACH/CCCH retry (0)',{summary:`ID=${idSent}`}, false); }
+
+  // 2: BTS -> BSC (Abis)
+  await sendMessage('bts','bsc', 'Abis: Forward Location Update', {summary:`ID=${idSent}`}, false);
+
+  // 3: BSC -> MSC (A)
+  await sendMessage('bsc','msc','A: Location Update Indication', {summary:`ID=${idSent}`}, false);
+
+  // 4: MSC -> HLR (MAP) request auth vector
+  await sendMessage('msc','hlr','MAP: ProvideSubscriberData (get auth vector)', {}, false);
+  // HLR finds entry:
+  const dbRow = hlrDB.find(r=>r.imsi===currentContext.imsi) || hlrDB[0];
+  // HLR returns RAND (toy)
+  const rand = randHex(16); currentContext.rand = rand; currentContext.ki = dbRow.ki;
+  await sendMessage('hlr','msc','MAP: AuthVectors (RAND)', {summary:`RAND=${rand.slice(0,8)}...`}, false);
+
+  // 5: MSC -> MS (via BSC/BTS) send RAND on SDCCH
+  await sendMessage('msc','ms','SDCCH: RAND challenge', {summary:`RAND=${rand.slice(0,8)}...`}, false);
+  // MS computes SRES, Kc (toy)
+  const {sres,kc} = toyAuth(rand, currentContext.ki);
+  currentContext.sres = sres; currentContext.kc = kc;
+  appendLog(`MS computed SRES=${sres.slice(0,6)}... and Kc=${kc.slice(0,8)}...`, {enc:false});
+
+  // 6: MS -> MSC send SRES
+  await sendMessage('ms','msc','SDCCH: SRES response', {summary:`SRES=${sres.slice(0,6)}...`}, false);
+
+  // 7: MSC verifies -> updates VLR, assigns TMSI
+  await sendMessage('msc','hlr','MAP: UpdateLocation / VerifySRES', {}, false);
+  dbRow.tmsi = '0x'+Math.floor(Math.random()*0xFFFFFF).toString(16);
+  renderHLRRows();
+  appendLog(`MSC: assigned TMSI ${dbRow.tmsi} and updated VLR`, {enc:false});
+
+  // 8: MSC -> MS Location Accept + may enable cipher (A5)
+  currentContext.tmsi = dbRow.tmsi;
+  const cipherOn = expectCipher; currentContext.cipher = cipherOn;
+  await sendMessage('msc','ms','SDCCH: Location Update Accept (assign TMSI)', {summary:`TMSI=${currentContext.tmsi}`}, cipherOn);
+  if(cipherOn) appendLog('Ciphering (A5) activated on air — subsequent traffic simulated as encrypted', {enc:true});
+  else appendLog('No ciphering — subsequent traffic visible on air', {enc:false});
+
+  // 9: Call Setup: MS -> MSC over SDCCH -> MSC allocates TCH -> voice on TCH
+  await sendMessage('ms','msc','SDCCH: Call Setup Request', {summary:'dialed number'}, currentContext.cipher);
+  await sendMessage('msc','ms','TCH: Assign Call (user plane)', {summary:'TCH assigned'}, currentContext.cipher);
+  appendLog('Call connected — voice frames on TCH (simulated).', {enc: currentContext.cipher});
+}
+
+/* SMS flow (simpler): submit -> SC -> deliver */
+async function startSMS(){
+  logEl.innerHTML=''; appendLog('Starting SMS flow (MS submits SMS-SUBMIT)', {});
+  const sendImsiPlain = document.getElementById('imsiMode').value === 'imsi';
+  const d1 = await sendMessage('ms','bts','RACH/CCCH: SMS-SUBMIT', {summary: sendImsiPlain ? `IMSI=${currentContext.imsi}` : `TMSI=${currentContext.tmsi}`}, false);
+  await sendMessage('bts','bsc','Abis: Forward SMS-SUBMIT', {}, false);
+  await sendMessage('bsc','msc','A: SMS-SUBMIT to MSC', {}, false);
+  await sendMessage('msc','hlr','MAP: Query HLR for MS info', {}, false);
+  await sendMessage('hlr','msc','MAP: HLR returns subscriber and routing', {}, false);
+  await sendMessage('msc','ms','SDCCH: SMS-ACK', {}, document.getElementById('encMode').value==='simulate_on');
+  appendLog('SMS delivered (simulated).', {});
+}
+
+/* keyboard debug */ 
+document.addEventListener('keydown', (e)=>{ if(e.ctrlKey && e.key==='i'){ alert(`RAND: ${currentContext.rand||'<none>'}\nSRES: ${currentContext.sres||'<none>'}\nKc: ${currentContext.kc||'<none>'}`); } });
+
+/* ensure svg sized */ 
+window.addEventListener('resize', ()=> document.getElementById('arrows').innerHTML='');
+
+</script>
+</body>
+</html>

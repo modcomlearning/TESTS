@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Call Demo: BTS, BSC & SS7</title>
+<style>
+body { font-family: Arial, sans-serif; background: linear-gradient(to bottom, #e0f0ff, #f0f0f0); padding:20px; text-align:center;}
+h1{text-align:center;}
+svg {width:100%; height:600px; background:#fefefe; border:1px solid #ccc; border-radius:12px;}
+.node { cursor:pointer; font-weight:bold; text-anchor:middle; }
+.node-subtext { font-size:12px; fill:#333; text-anchor:middle;}
+.air-channel {stroke:blue; stroke-width:3; stroke-dasharray:5,5;}
+.ss7-channel {stroke:orange; stroke-width:3; stroke-dasharray:5,5;}
+.layer-info {margin-top:20px; font-weight:bold; font-size:16px;}
+button {padding:10px 20px; margin:10px; font-size:16px; border-radius:8px; border:none; cursor:pointer; background:#007acc; color:#fff; transition:0.3s;}
+button:hover {background:#005fa3;}
+</style>
+</head>
+<body>
+
+<h1>Mobile-Originated Call: Air & SS7 Demo (BTS & BSC)</h1>
+<p>Click "Start Demo" to see radio channels (frequencies) and core network signaling (SS7)</p>
+<button onclick="startDemo()">Start Demo</button>
+
+<svg id="svgCanvas"></svg>
+<div class="layer-info" id="layer-info"></div>
+
+<script>
+const svg = document.getElementById('svgCanvas');
+const width = svg.clientWidth;
+const height = svg.clientHeight;
+
+// Nodes with positions and icons
+const nodes = [
+  {id:'mobile', name:'Mobile', x:width*0.1, y:height*0.5, note:'Air interface', icon:'https://img.icons8.com/ios-filled/80/000000/smartphone.png'},
+  {id:'bts', name:'BTS', x:width*0.3, y:height*0.3, note:'Air interface only', icon:'https://img.icons8.com/ios-filled/80/000000/cell-tower.png'},
+  {id:'bsc', name:'BSC', x:width*0.5, y:height*0.3, note:'Manages BTSs', icon:'https://img.icons8.com/ios-filled/80/000000/server.png'},
+  {id:'msc', name:'MSC', x:width*0.7, y:height*0.3, note:'Uses SS7', icon:'https://img.icons8.com/ios-filled/80/000000/server.png'},
+  {id:'vlr', name:'VLR', x:width*0.85, y:height*0.5, note:'Uses SS7', icon:'https://img.icons8.com/ios-filled/80/000000/database.png'},
+  {id:'hlr', name:'HLR', x:width*0.5, y:height*0.8, note:'Uses SS7', icon:'https://img.icons8.com/ios-filled/80/000000/database.png'}
+];
+
+// Draw nodes
+nodes.forEach(n=>{
+  const image = document.createElementNS("http://www.w3.org/2000/svg",'image');
+  image.setAttribute('x', n.x-30);
+  image.setAttribute('y', n.y-30);
+  image.setAttribute('width',60);
+  image.setAttribute('height',60);
+  image.setAttribute('href', n.icon);
+  svg.appendChild(image);
+
+  const text = document.createElementNS("http://www.w3.org/2000/svg",'text');
+  text.setAttribute('x', n.x);
+  text.setAttribute('y', n.y+45);
+  text.setAttribute('class','node');
+  text.textContent = n.name;
+  svg.appendChild(text);
+
+  const note = document.createElementNS("http://www.w3.org/2000/svg",'text');
+  note.setAttribute('x', n.x);
+  note.setAttribute('y', n.y+60);
+  note.setAttribute('class','node-subtext');
+  note.textContent = n.note;
+  svg.appendChild(note);
+});
+
+function animateMessage(fromNode, toNode, label, layer, delay, callback){
+  setTimeout(()=>{
+    const line = document.createElementNS("http://www.w3.org/2000/svg",'line');
+    line.setAttribute('x1', fromNode.x);
+    line.setAttribute('y1', fromNode.y);
+    line.setAttribute('x2', toNode.x);
+    line.setAttribute('y2', toNode.y);
+    line.setAttribute('class', layer==='Radio'?'air-channel':'ss7-channel');
+    svg.appendChild(line);
+
+    const dot = document.createElementNS("http://www.w3.org/2000/svg",'circle');
+    dot.setAttribute('r',7);
+    dot.setAttribute('fill', layer==='Radio'?'blue':'orange');
+    svg.appendChild(dot);
+
+    let progress=0;
+    const interval = setInterval(()=>{
+      const x = fromNode.x + (toNode.x - fromNode.x)*progress;
+      const y = fromNode.y + (toNode.y - fromNode.y)*progress;
+      dot.setAttribute('cx',x);
+      dot.setAttribute('cy',y);
+      progress+=0.01;
+      if(progress>=1){
+        clearInterval(interval);
+        dot.remove();
+        document.getElementById('layer-info').innerHTML=`<b>${layer} Layer:</b> ${label}`;
+        if(callback) callback();
+      }
+    },40);
+  }, delay);
+}
+
+function startDemo(){
+  document.getElementById('layer-info').innerText='';
+  svg.querySelectorAll('line').forEach(l=>l.remove());
+
+  const getNode = id => nodes.find(n=>n.id===id);
+
+  const steps = [
+    // Radio interface
+    {from:'mobile',to:'bts',label:'Mobile sends call request (RACH, 890–915 MHz uplink)',layer:'Radio',delay:1000},
+    {from:'bts',to:'mobile',label:'BTS responds with BCCH & PCH (935–960 MHz downlink)',layer:'Radio',delay:4000},
+    {from:'mobile',to:'bts',label:'Mobile uses SDCCH for signaling (890–915 MHz)',layer:'Radio',delay:4000},
+    {from:'bts',to:'bsc',label:'BTS forwards SDCCH signaling to BSC',layer:'Radio',delay:4000},
+    {from:'bsc',to:'msc',label:'BSC forwards signaling to MSC',layer:'Radio',delay:4000},
+    // SS7 core network
+    {from:'msc',to:'vlr',label:'MSC asks VLR: "Is subscriber allowed?" (SCCP)',layer:'SS7',delay:4000},
+    {from:'vlr',to:'hlr',label:'VLR queries HLR for subscriber info (TCAP/MAP)',layer:'SS7',delay:4000},
+    {from:'hlr',to:'vlr',label:'HLR responds with routing info (MAP/TCAP)',layer:'SS7',delay:4000},
+    {from:'vlr',to:'msc',label:'VLR sends subscriber info to MSC (SCCP)',layer:'SS7',delay:4000},
+    // Back to radio interface
+    {from:'msc',to:'bsc',label:'MSC instructs BSC to setup TCH for voice',layer:'Radio',delay:4000},
+    {from:'bsc',to:'bts',label:'BSC instructs BTS to setup TCH',layer:'Radio',delay:4000},
+    {from:'bts',to:'mobile',label:'BTS connects Mobile on TCH; call active',layer:'Radio',delay:4000},
+  ];
+
+  let current = 0;
+  function next(){
+    if(current>=steps.length) return;
+    const s = steps[current];
+    animateMessage(getNode(s.from), getNode(s.to), s.label, s.layer, s.delay, ()=>{current++; next();});
+  }
+  next();
+}
+</script>
+
+</body>
+</html>
